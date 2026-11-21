@@ -304,7 +304,7 @@ export default function App() {
   const filteredProducts = PRODUCTS.filter(product => {
     const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
     const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          product.desc.toLowerCase().includes(searchQuery.toLowerCase());
+      product.desc.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -355,22 +355,34 @@ export default function App() {
       {/* Hero Banner */}
       <section style={styles.hero}>
         <div style={styles.heroInner}>
-          <span style={styles.heroBadge}>Pure Groundnut Oil • Sun-Dried • No Chemical Preservatives</span>
+          <span style={styles.heroBadge}>✨ 100% Homemade • Pure Groundnut Oil • Sun-Dried • Zero Preservatives</span>
           <h2 style={styles.heroHeading}>Handcrafted Homemade Pickles & Spices</h2>
           <p style={styles.heroText}>
             Prepared with traditional secret family recipes using freshly ground spices, premium cuts, and sun-ripened ingredients. Taste the real homemade love!
           </p>
 
-          <div style={styles.quickContactRow}>
-            <a href={`tel:${STORE_CONFIG.phone}`} style={styles.heroContactTag}>📞 Call: {STORE_CONFIG.phone}</a>
-            <a href={`mailto:${STORE_CONFIG.email}`} style={styles.heroContactTag}>✉️ {STORE_CONFIG.email}</a>
-            <span style={styles.heroContactTag}>📍 {STORE_CONFIG.location}</span>
+          <div style={styles.heroCtaRow}>
+            <button
+              style={styles.heroOrderBtn}
+              onClick={() => {
+                const el = document.getElementById('pickle-menu');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              🛒 Order Fresh Pickles
+            </button>
+            <button
+              style={styles.heroMenuBtn}
+              onClick={() => setIsMenuCardOpen(true)}
+            >
+              📜 View Price Menu
+            </button>
           </div>
         </div>
       </section>
 
       {/* Filter and Search Bar */}
-      <section style={styles.filterSection}>
+      <section style={styles.filterSection} id="pickle-menu">
         <div style={styles.filterContent}>
           <div style={styles.categoryTabs}>
             <button
@@ -941,13 +953,80 @@ const styles = {
   menuCardBtn: { backgroundColor: '#78350F', color: '#FEF3C7', border: '1px solid #B45309', padding: '10px 16px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', fontSize: '13px' },
   cartButton: { backgroundColor: '#EA580C', color: '#FFF', border: 'none', padding: '10px 20px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', fontSize: '14px', boxShadow: '0 2px 8px rgba(234, 88, 12, 0.4)' },
 
-  hero: { backgroundColor: '#291104', color: '#FFF', padding: '50px 20px 40px', textAlign: 'center', backgroundImage: 'radial-gradient(circle at top, #78350F 0%, #291104 100%)' },
-  heroInner: { maxWidth: '800px', margin: '0 auto' },
-  heroBadge: { display: 'inline-block', backgroundColor: 'rgba(254, 243, 199, 0.15)', color: '#FDE68A', padding: '4px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: 600, marginBottom: '14px', border: '1px solid rgba(254, 243, 199, 0.3)' },
-  heroHeading: { fontFamily: 'Playfair Display, serif', fontSize: '36px', marginBottom: '14px', color: '#FFFBEB' },
-  heroText: { fontSize: '16px', color: '#F5D0A9', lineHeight: 1.6, marginBottom: '20px' },
-  quickContactRow: { display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '10px' },
-  heroContactTag: { backgroundColor: 'rgba(255, 255, 255, 0.1)', color: '#FEF3C7', textDecoration: 'none', padding: '6px 14px', borderRadius: '6px', fontSize: '13px', fontWeight: 500, border: '1px solid rgba(255, 255, 255, 0.15)' },
+  hero: {
+    position: 'relative',
+    color: '#FFF',
+    padding: '80px 20px 70px',
+    textAlign: 'center',
+    backgroundImage: 'linear-gradient(180deg, rgba(30, 12, 4, 0.74) 0%, rgba(45, 18, 5, 0.85) 60%, rgba(28, 25, 23, 0.95) 100%), url("/images/hero-banner.jpg")',
+    backgroundPosition: 'center 35%',
+    backgroundSize: 'cover',
+    backgroundRepeat: 'no-repeat',
+    boxShadow: 'inset 0 0 100px rgba(0, 0, 0, 0.55)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  heroInner: { maxWidth: '850px', margin: '0 auto', width: '100%' },
+  heroBadge: {
+    display: 'inline-block',
+    backgroundColor: 'rgba(254, 243, 199, 0.2)',
+    backdropFilter: 'blur(8px)',
+    WebkitBackdropFilter: 'blur(8px)',
+    color: '#FEF3C7',
+    padding: '6px 20px',
+    borderRadius: '30px',
+    fontSize: '12px',
+    fontWeight: 700,
+    marginBottom: '18px',
+    border: '1px solid rgba(254, 243, 199, 0.35)',
+    letterSpacing: '0.6px',
+    textTransform: 'uppercase'
+  },
+  heroHeading: {
+    fontFamily: 'Playfair Display, serif',
+    fontSize: '44px',
+    marginBottom: '16px',
+    color: '#FFFDF9',
+    lineHeight: 1.25,
+    fontWeight: 700,
+    textShadow: '0 2px 12px rgba(0, 0, 0, 0.75)'
+  },
+  heroText: {
+    fontSize: '17px',
+    color: '#FDE68A',
+    lineHeight: 1.6,
+    marginBottom: '28px',
+    maxWidth: '720px',
+    margin: '0 auto 28px',
+    textShadow: '0 1px 8px rgba(0, 0, 0, 0.65)'
+  },
+  heroCtaRow: { display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' },
+  heroOrderBtn: {
+    backgroundColor: '#EA580C',
+    color: '#FFF',
+    border: 'none',
+    padding: '12px 28px',
+    borderRadius: '10px',
+    fontWeight: 700,
+    cursor: 'pointer',
+    fontSize: '15px',
+    boxShadow: '0 4px 14px rgba(234, 88, 12, 0.45)',
+    transition: 'all 0.2s ease'
+  },
+  heroMenuBtn: {
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backdropFilter: 'blur(6px)',
+    WebkitBackdropFilter: 'blur(6px)',
+    color: '#FEF3C7',
+    border: '1px solid rgba(254, 243, 199, 0.45)',
+    padding: '12px 24px',
+    borderRadius: '10px',
+    fontWeight: 600,
+    cursor: 'pointer',
+    fontSize: '14px',
+    transition: 'all 0.2s ease'
+  },
 
   filterSection: { maxWidth: '1240px', margin: '24px auto 0', padding: '0 20px', width: '100%' },
   filterContent: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', backgroundColor: '#FFF', padding: '16px', borderRadius: '12px', border: '1px solid #E7E5E4', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' },
