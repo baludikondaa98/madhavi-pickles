@@ -3,9 +3,7 @@ import React, { useState } from 'react';
 // Store Configurations
 const STORE_CONFIG = {
   storeName: "Madhavi Pickles",
-  upiId: "9182840913@ybl", // Official Store UPI ID (PhonePe / GPay)
   phone: "9182840913",
-  email: "madhavihomeflavors@gmail.com",
   instagram: "MadhaviPickles_Official",
   location: "Uppal, Hyderabad, Telangana"
 };
@@ -143,11 +141,6 @@ export default function App() {
   const [cart, setCart] = useState({});
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isMenuCardOpen, setIsMenuCardOpen] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('UPI'); // 'UPI' or 'COD'
-  const [showQrCode, setShowQrCode] = useState(true);
-  const [copiedUpi, setCopiedUpi] = useState(false);
-  const [upiRef, setUpiRef] = useState('');
-  const [isProcessing, setIsProcessing] = useState(false);
 
   // Mandatory Customer Details Form State
   const [formData, setFormData] = useState({
@@ -196,108 +189,71 @@ export default function App() {
   const deliveryFee = subtotal === 0 ? 0 : subtotal > 999 ? 0 : 50;
   const grandTotal = subtotal + deliveryFee;
 
-  // Dynamic UPI payment URL & QR Code URL
-  const upiPaymentUrl = `upi://pay?pa=${STORE_CONFIG.upiId}&pn=${encodeURIComponent(STORE_CONFIG.storeName)}&am=${grandTotal}&cu=INR&tn=${encodeURIComponent('MadhaviPickles-Order')}`;
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(upiPaymentUrl)}`;
-
   // Form Change Handler
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setFormError('');
   };
 
-  // Copy Store UPI ID to clipboard
-  const handleCopyUpi = () => {
-    navigator.clipboard.writeText(STORE_CONFIG.upiId);
-    setCopiedUpi(true);
-    setTimeout(() => setCopiedUpi(false), 2500);
-  };
-
-  // Confirm Order Handler
-  const handleConfirmOrder = (e) => {
-    e.preventDefault();
-    if (!formData.name.trim() || !formData.phone.trim() || !formData.location.trim() || !formData.landmark.trim() || !formData.pincode.trim()) {
-      setFormError('Please fill in all mandatory delivery details before confirming your order.');
-      return;
-    }
-
-    if (formData.phone.trim().length < 10) {
-      setFormError('Please enter a valid 10-digit phone number.');
-      return;
-    }
-
-    setIsProcessing(true);
-    setFormError('');
-
-    // Simulate instant secure payment confirmation
-    setTimeout(() => {
-      const generatedOrderId = 'MP-' + Math.floor(100000 + Math.random() * 900000);
-      const generatedPaymentId = paymentMethod === 'UPI'
-        ? (upiRef.trim() ? upiRef.trim().toUpperCase() : 'UPI-' + Math.floor(1000000000 + Math.random() * 9000000000))
-        : 'COD-PAY-ON-DELIVERY';
-
-      const orderDetails = {
-        orderId: generatedOrderId,
-        paymentId: generatedPaymentId,
-        paymentMethod: paymentMethod === 'UPI' ? 'UPI Payment (GPay / PhonePe / QR)' : 'Cash on Delivery (COD)',
-        paymentStatus: paymentMethod === 'UPI' ? 'Payment Confirmed' : 'To be collected upon delivery',
-        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' at ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }),
-        items: { ...cart },
-        customer: { ...formData },
-        subtotal,
-        deliveryFee,
-        grandTotal
-      };
-
-      setLatestOrder(orderDetails);
-      setIsProcessing(false);
-      setIsCheckoutOpen(false);
-      setCart({});
-      setUpiRef('');
-    }, 600);
-  };
-
   // Send Order to WhatsApp
   const handleSendOrderToWhatsApp = (order) => {
-    let message = `*Order Confirmation - Madhavi Pickles* 🫙%0A`;
-    message += `*Order ID:* ${order.orderId}%0A`;
-    message += `*Payment ID:* ${order.paymentId}%0A`;
-    message += `*Payment Method:* ${order.paymentMethod}%0A`;
-    message += `*Date:* ${order.date}%0A%0A`;
-    message += `*Customer Details:*%0A`;
-    message += `• Name: ${order.customer.name}%0A`;
-    message += `• Phone: ${order.customer.phone}%0A`;
-    message += `• Address: ${order.customer.location}, Near: ${order.customer.landmark} - ${order.customer.pincode}%0A%0A`;
-    message += `*Items Ordered:*%0A`;
+    let message = `*New Order - Madhavi Pickles* 🫙\n`;
+    message += `*Order ID:* ${order.orderId}\n`;
+    message += `*Date:* ${order.date}\n\n`;
+    message += `*Customer Details:*\n`;
+    message += `• Name: ${order.customer.name}\n`;
+    message += `• Phone: ${order.customer.phone}\n`;
+    message += `• Address: ${order.customer.location}, Near: ${order.customer.landmark} - ${order.customer.pincode}\n\n`;
+    message += `*Items Ordered:*\n`;
     Object.entries(order.items).forEach(([key, qty]) => {
       const [idStr, weight] = key.split('_');
       const product = PRODUCTS.find(p => p.id === parseInt(idStr));
       const price = product?.prices[weight] || 0;
-      message += `• ${product.name} (${weight}) x ${qty} = ₹${price * qty}%0A`;
+      message += `• ${product.name} (${weight}) x ${qty} = ₹${price * qty}\n`;
     });
-    message += `%0A*Subtotal:* ₹${order.subtotal}%0A`;
-    message += `*Delivery Fee:* ${order.deliveryFee === 0 ? 'FREE' : '₹' + order.deliveryFee}%0A`;
-    message += `*Grand Total:* ₹${order.grandTotal}%0A%0A`;
-    message += `Thank you for choosing Madhavi Pickles! 🙏`;
+    message += `\n*Subtotal:* ₹${order.subtotal}\n`;
+    message += `*Delivery Fee:* ${order.deliveryFee === 0 ? 'FREE' : '₹' + order.deliveryFee}\n`;
+    message += `*Grand Total:* ₹${order.grandTotal}\n\n`;
+    message += `Please confirm my order! 🙏`;
 
-    window.open(`https://wa.me/91${STORE_CONFIG.phone}?text=${message}`, '_blank');
+    window.open(`https://wa.me/91${STORE_CONFIG.phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
-  // WhatsApp Order Generator from Cart
-  const handleWhatsAppOrder = () => {
-    if (totalItems === 0) return;
-    let message = `*Namaste Madhavi Pickles!* 🙏%0A%0AI would like to place an order:%0A`;
-    Object.entries(cart).forEach(([key, qty]) => {
-      const [idStr, weight] = key.split('_');
-      const product = PRODUCTS.find(p => p.id === parseInt(idStr));
-      const price = product?.prices[weight] || 0;
-      message += `• ${product.name} (${weight}) x ${qty} = ₹${price * qty}%0A`;
-    });
-    message += `%0A*Subtotal:* ₹${subtotal}`;
-    message += `%0A*Delivery Fee:* ${deliveryFee === 0 ? 'FREE' : '₹' + deliveryFee}`;
-    message += `%0A*Grand Total:* ₹${grandTotal}%0A%0APlease confirm my order!`;
+  // Confirm Order via WhatsApp Handler
+  const handleConfirmOrder = (e) => {
+    e.preventDefault();
+    if (totalItems === 0) {
+      setFormError('Your cart is empty. Please add at least one item.');
+      return;
+    }
 
-    window.open(`https://wa.me/91${STORE_CONFIG.phone}?text=${message}`, '_blank');
+    if (!formData.name.trim() || !formData.phone.trim() || !formData.location.trim() || !formData.landmark.trim() || !formData.pincode.trim()) {
+      setFormError('Please fill in all basic delivery details before confirming your order.');
+      return;
+    }
+
+    if (formData.phone.replace(/\D/g, '').length < 10) {
+      setFormError('Please enter a valid 10-digit phone number.');
+      return;
+    }
+
+    setFormError('');
+
+    const generatedOrderId = 'MP-' + Math.floor(100000 + Math.random() * 900000);
+    const orderDetails = {
+      orderId: generatedOrderId,
+      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' at ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }),
+      items: { ...cart },
+      customer: { ...formData },
+      subtotal,
+      deliveryFee,
+      grandTotal
+    };
+
+    handleSendOrderToWhatsApp(orderDetails);
+    setLatestOrder(orderDetails);
+    setIsCheckoutOpen(false);
+    setCart({});
   };
 
   // Filtered Products
@@ -565,9 +521,9 @@ export default function App() {
                       <div style={{ fontSize: '12px', color: '#78716C' }}>Pack: {weight} • ₹{price} each</div>
                     </div>
                     <div style={styles.cartReviewQty}>
-                      <button style={styles.miniQtyBtn} onClick={() => updateQuantity(product.id, weight, -1)}>-</button>
+                      <button type="button" style={styles.miniQtyBtn} onClick={() => updateQuantity(product.id, weight, -1)}>-</button>
                       <span style={{ fontWeight: 600 }}>{qty}</span>
-                      <button style={styles.miniQtyBtn} onClick={() => updateQuantity(product.id, weight, 1)}>+</button>
+                      <button type="button" style={styles.miniQtyBtn} onClick={() => updateQuantity(product.id, weight, 1)}>+</button>
                       <span style={{ fontWeight: 700, minWidth: '60px', textAlign: 'right' }}>₹{price * qty}</span>
                     </div>
                   </div>
@@ -575,17 +531,10 @@ export default function App() {
               })}
             </div>
 
-            {/* Order on WhatsApp Direct Button */}
-            <button type="button" onClick={handleWhatsAppOrder} style={styles.whatsappDirectBtn}>
-              💬 Fast Order via WhatsApp (+91 {STORE_CONFIG.phone})
-            </button>
-
-            <div style={styles.divider}><span>OR PLACE WEBSITE ORDER</span></div>
-
             <form onSubmit={handleConfirmOrder} style={styles.form}>
               {/* Delivery Information Section */}
               <div style={styles.formSection}>
-                <h4 style={styles.formSubHeading}>📍 Delivery Information (Required)</h4>
+                <h4 style={styles.formSubHeading}>📍 Basic Delivery Details (Required)</h4>
 
                 <div style={styles.inputGroup}>
                   <label style={styles.label}>Full Name *</label>
@@ -600,7 +549,7 @@ export default function App() {
                 </div>
 
                 <div style={styles.inputGroup}>
-                  <label style={styles.label}>Phone Number *</label>
+                  <label style={styles.label}>Phone / WhatsApp Number *</label>
                   <input
                     type="tel"
                     name="phone"
@@ -648,117 +597,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Payment Method Selector */}
-              <div style={styles.formSection}>
-                <h4 style={styles.formSubHeading}>💳 Payment Method</h4>
-                <div style={styles.paymentOptions}>
-                  <label style={{ ...styles.radioCard, borderColor: paymentMethod === 'UPI' ? '#B45309' : '#E7E5E4' }}>
-                    <input
-                      type="radio"
-                      name="payment"
-                      checked={paymentMethod === 'UPI'}
-                      onChange={() => setPaymentMethod('UPI')}
-                    />
-                    <span style={styles.radioText}>Pay via UPI (GPay / PhonePe / Paytm / QR)</span>
-                  </label>
-                  <label style={{ ...styles.radioCard, borderColor: paymentMethod === 'COD' ? '#B45309' : '#E7E5E4' }}>
-                    <input
-                      type="radio"
-                      name="payment"
-                      checked={paymentMethod === 'COD'}
-                      onChange={() => setPaymentMethod('COD')}
-                    />
-                    <span style={styles.radioText}>Cash on Delivery (COD)</span>
-                  </label>
-                </div>
-
-                {/* --- UPI PAYMENT DETAILS & DYNAMIC QR --- */}
-                {paymentMethod === 'UPI' && (
-                  <div style={styles.upiContainerBox}>
-                    <div style={styles.upiAmountHeader}>
-                      <span style={styles.upiPayableLabel}>Payable Bill Amount:</span>
-                      <span style={styles.upiPayableAmount}>₹{grandTotal}</span>
-                    </div>
-
-                    <div style={styles.upiCard}>
-                      <div style={styles.upiIdRow}>
-                        <div>
-                          <div style={styles.upiLabel}>Official Store UPI ID:</div>
-                          <strong style={styles.upiVal}>{STORE_CONFIG.upiId}</strong>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleCopyUpi}
-                          style={copiedUpi ? styles.copyBtnSuccess : styles.copyBtn}
-                        >
-                          {copiedUpi ? '✓ Copied!' : '📋 Copy UPI ID'}
-                        </button>
-                      </div>
-                      <div style={styles.upiAppsNote}>
-                        Accepts Google Pay, PhonePe, Paytm, BHIM, CRED & Net Banking
-                      </div>
-                    </div>
-
-                    {/* QR Code Accordion / Viewer */}
-                    <div style={styles.qrSection}>
-                      <button
-                        type="button"
-                        onClick={() => setShowQrCode(!showQrCode)}
-                        style={styles.qrToggleBtn}
-                      >
-                        {showQrCode ? '✕ Hide QR Code' : '📱 Generate / Show Dynamic QR Code (₹' + grandTotal + ')'}
-                      </button>
-
-                      {showQrCode && (
-                        <div style={styles.qrCard}>
-                          <div style={styles.qrTitle}>Scan to Pay Exact Amount (₹{grandTotal})</div>
-                          <img
-                            src={qrCodeUrl}
-                            alt={`UPI QR Code for ₹${grandTotal}`}
-                            style={styles.qrImg}
-                          />
-                          <p style={styles.qrDesc}>
-                            Scan with PhonePe, Google Pay, Paytm, or any UPI app
-                          </p>
-                          <a
-                            href={upiPaymentUrl}
-                            style={styles.mobileDirectPayBtn}
-                          >
-                            📲 Open UPI App on Mobile (₹{grandTotal})
-                          </a>
-                        </div>
-                      )}
-                    </div>
-
-                    <div style={styles.inputGroup}>
-                      <label style={styles.label}>
-                        Transaction Ref / UTR No. <span style={{ color: '#78716C', fontWeight: 400 }}>(Optional - if already paid)</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={upiRef}
-                        onChange={(e) => setUpiRef(e.target.value)}
-                        placeholder="e.g. 12-digit UTR from GPay / PhonePe"
-                        style={styles.input}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* --- CASH ON DELIVERY (COD) DETAILS --- */}
-                {paymentMethod === 'COD' && (
-                  <div style={styles.codBox}>
-                    <div style={styles.codIcon}>💵</div>
-                    <div style={styles.codContent}>
-                      <strong style={styles.codTitle}>Cash on Delivery Selected</strong>
-                      <p style={styles.codDesc}>
-                        Keep <strong>₹{grandTotal}</strong> ready in cash or pay via UPI QR to the delivery executive upon arrival at your doorstep.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-
               {/* Order Calculation */}
               <div style={styles.summaryBox}>
                 <div style={styles.summaryRow}><span>Subtotal:</span><span>₹{subtotal}</span></div>
@@ -779,14 +617,12 @@ export default function App() {
               <button
                 type="submit"
                 style={styles.confirmBtn}
-                disabled={isProcessing}
               >
-                {isProcessing
-                  ? '⏳ Confirming Order...'
-                  : paymentMethod === 'UPI'
-                    ? `💳 Pay to Confirm Order (₹${grandTotal})`
-                    : `🚚 Confirm COD Order (₹${grandTotal})`}
+                💬 Confirm Order via WhatsApp (₹{grandTotal})
               </button>
+              <p style={styles.whatsappNote}>
+                Clicking confirm will open WhatsApp (+91 {STORE_CONFIG.phone}) with your order & delivery details.
+              </p>
             </form>
           </div>
         </div>
@@ -794,13 +630,13 @@ export default function App() {
 
       {/* --- ORDER CONFIRMATION RECEIPT SCREEN --- */}
       {latestOrder && (
-        <div style={styles.popupOverlay} onClick={() => setLatestOrder(null)}>
+        <div style={styles.modalOverlay} onClick={() => setLatestOrder(null)}>
           <div style={styles.receiptModalContent} onClick={e => e.stopPropagation()} id="order-receipt">
             {/* Success Header */}
             <div style={styles.receiptHeader}>
               <div style={styles.successBadge}>✓</div>
-              <h3 style={styles.receiptTitle}>Your Order was Successfully Placed!</h3>
-              <p style={styles.receiptSub}>Thank you, <strong>{latestOrder.customer.name}</strong>! Your homemade pickle order is confirmed.</p>
+              <h3 style={styles.receiptTitle}>Order Ready on WhatsApp!</h3>
+              <p style={styles.receiptSub}>Thank you, <strong>{latestOrder.customer.name}</strong>! Please send the pre-filled message in WhatsApp so we can confirm your order.</p>
             </div>
 
             {/* Order Highlights Grid */}
@@ -808,16 +644,6 @@ export default function App() {
               <div style={styles.receiptMetaCard}>
                 <span style={styles.metaLabel}>Order ID</span>
                 <strong style={styles.metaValueHighlight}>{latestOrder.orderId}</strong>
-              </div>
-              <div style={styles.receiptMetaCard}>
-                <span style={styles.metaLabel}>Payment ID</span>
-                <strong style={styles.metaValue}>{latestOrder.paymentId}</strong>
-              </div>
-              <div style={styles.receiptMetaCard}>
-                <span style={styles.metaLabel}>Payment Mode</span>
-                <span style={latestOrder.paymentMethod.includes('UPI') ? styles.statusBadgePaid : styles.statusBadgeCod}>
-                  {latestOrder.paymentMethod.includes('UPI') ? 'UPI (Confirmed)' : 'Cash on Delivery'}
-                </span>
               </div>
               <div style={styles.receiptMetaCard}>
                 <span style={styles.metaLabel}>Date & Time</span>
@@ -915,8 +741,8 @@ export default function App() {
 
           <div style={styles.footerCol}>
             <h5 style={styles.footerHeading}>Contact Us</h5>
+            <p style={styles.footerItem}>💬 <strong>WhatsApp:</strong> <a href={`https://wa.me/91${STORE_CONFIG.phone}`} target="_blank" rel="noreferrer" style={styles.link}>+91 {STORE_CONFIG.phone}</a></p>
             <p style={styles.footerItem}>📞 <strong>Phone:</strong> <a href={`tel:${STORE_CONFIG.phone}`} style={styles.link}>{STORE_CONFIG.phone}</a></p>
-            <p style={styles.footerItem}>✉️ <strong>Email:</strong> <a href={`mailto:${STORE_CONFIG.email}`} style={styles.link}>{STORE_CONFIG.email}</a></p>
             <p style={styles.footerItem}>📸 <strong>Instagram:</strong> <a href={`https://instagram.com/${STORE_CONFIG.instagram}`} target="_blank" rel="noreferrer" style={styles.link}>@{STORE_CONFIG.instagram}</a></p>
             <p style={styles.footerItem}>📍 <strong>Location:</strong> {STORE_CONFIG.location}</p>
           </div>
@@ -1082,9 +908,6 @@ const styles = {
   cartReviewQty: { display: 'flex', alignItems: 'center', gap: '8px' },
   miniQtyBtn: { backgroundColor: '#E7E5E4', border: 'none', width: '22px', height: '22px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' },
 
-  whatsappDirectBtn: { width: '100%', backgroundColor: '#25D366', color: '#FFF', border: 'none', padding: '12px', borderRadius: '8px', fontSize: '14px', fontWeight: 700, cursor: 'pointer', marginBottom: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' },
-  divider: { textAlign: 'center', margin: '14px 0', borderBottom: '1px solid #E7E5E4', lineHeight: '0.1em' },
-
   form: { display: 'flex', flexDirection: 'column', gap: '16px' },
   formSection: { display: 'flex', flexDirection: 'column', gap: '10px' },
   formSubHeading: { fontSize: '14px', fontWeight: 700, color: '#78350F', textTransform: 'uppercase', letterSpacing: '0.5px' },
@@ -1093,42 +916,11 @@ const styles = {
   label: { fontSize: '12px', fontWeight: 600, color: '#44403C' },
   input: { padding: '10px 12px', borderRadius: '8px', border: '1px solid #D6D3D1', fontSize: '14px', outline: 'none' },
 
-  paymentOptions: { display: 'flex', flexDirection: 'column', gap: '8px' },
-  radioCard: { display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', borderRadius: '8px', border: '1px solid', cursor: 'pointer', backgroundColor: '#FAFAF9' },
-  radioText: { fontSize: '13px', fontWeight: 600, color: '#291104' },
-
-  // --- UPI Styles ---
-  upiContainerBox: { padding: '16px', backgroundColor: '#FFFBEB', borderRadius: '10px', border: '1px dashed #F59E0B', display: 'flex', flexDirection: 'column', gap: '12px' },
-  upiAmountHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '8px', borderBottom: '1px solid #FEF3C7' },
-  upiPayableLabel: { fontSize: '13px', fontWeight: 600, color: '#78350F' },
-  upiPayableAmount: { fontSize: '20px', fontWeight: 800, color: '#B45309' },
-  upiCard: { backgroundColor: '#FFF', padding: '12px', borderRadius: '8px', border: '1px solid #FDE68A' },
-  upiIdRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' },
-  upiLabel: { fontSize: '11px', color: '#78716C', textTransform: 'uppercase', fontWeight: 600 },
-  upiVal: { fontSize: '15px', color: '#451A03' },
-  copyBtn: { backgroundColor: '#FEF3C7', color: '#78350F', border: '1px solid #FDE68A', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' },
-  copyBtnSuccess: { backgroundColor: '#15803D', color: '#FFF', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 600 },
-  upiAppsNote: { fontSize: '11px', color: '#92400E', marginTop: '6px' },
-
-  qrSection: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' },
-  qrToggleBtn: { backgroundColor: '#78350F', color: '#FEF3C7', border: 'none', padding: '8px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', width: '100%' },
-  qrCard: { backgroundColor: '#FFF', padding: '16px', borderRadius: '10px', border: '1px solid #E7E5E4', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', width: '100%', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' },
-  qrTitle: { fontSize: '13px', fontWeight: 700, color: '#451A03' },
-  qrImg: { width: '180px', height: '180px', borderRadius: '8px', border: '1px solid #E7E5E4' },
-  qrDesc: { fontSize: '11px', color: '#78716C', textAlign: 'center' },
-  mobileDirectPayBtn: { backgroundColor: '#EA580C', color: '#FFF', textDecoration: 'none', padding: '8px 16px', borderRadius: '6px', fontSize: '12px', fontWeight: 700, textAlign: 'center', width: '100%', marginTop: '4px' },
-
-  // --- COD Styles ---
-  codBox: { padding: '16px', backgroundColor: '#F0FDF4', borderRadius: '10px', border: '1px solid #BBF7D0', display: 'flex', gap: '12px', alignItems: 'flex-start' },
-  codIcon: { fontSize: '28px' },
-  codContent: { display: 'flex', flexDirection: 'column', gap: '4px' },
-  codTitle: { fontSize: '14px', color: '#166534', fontWeight: 700 },
-  codDesc: { fontSize: '13px', color: '#15803D', lineHeight: 1.4 },
-
   summaryBox: { backgroundColor: '#FAFAF9', padding: '14px', borderRadius: '8px', border: '1px solid #E7E5E4', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px' },
   summaryRow: { display: 'flex', justifyContent: 'space-between' },
   errorText: { color: '#DC2626', fontSize: '13px', fontWeight: 600, textAlign: 'center' },
-  confirmBtn: { backgroundColor: '#EA580C', color: '#FFF', border: 'none', padding: '14px', borderRadius: '8px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', textAlign: 'center', boxShadow: '0 4px 12px rgba(234, 88, 12, 0.3)' },
+  confirmBtn: { backgroundColor: '#25D366', color: '#FFF', border: 'none', padding: '14px', borderRadius: '8px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', textAlign: 'center', boxShadow: '0 4px 12px rgba(37, 211, 102, 0.35)' },
+  whatsappNote: { fontSize: '12px', color: '#78716C', textAlign: 'center', margin: '-6px 0 0' },
 
   // --- Order Confirmation / Receipt Screen Styles ---
   receiptModalContent: { backgroundColor: '#FFF', borderRadius: '16px', width: '100%', maxWidth: '580px', maxHeight: '92vh', overflowY: 'auto', padding: '28px', boxShadow: '0 25px 50px rgba(0,0,0,0.25)' },
@@ -1142,8 +934,6 @@ const styles = {
   metaLabel: { fontSize: '11px', color: '#78716C', textTransform: 'uppercase', fontWeight: 600 },
   metaValue: { fontSize: '13px', color: '#1C1917', fontWeight: 600 },
   metaValueHighlight: { fontSize: '15px', color: '#78350F', fontWeight: 800 },
-  statusBadgePaid: { display: 'inline-block', backgroundColor: '#DCFCE7', color: '#166534', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 700 },
-  statusBadgeCod: { display: 'inline-block', backgroundColor: '#FEF3C7', color: '#92400E', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 700 },
 
   receiptSection: { marginBottom: '16px' },
   receiptSectionTitle: { fontSize: '13px', fontWeight: 700, color: '#78350F', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' },
