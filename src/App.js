@@ -186,9 +186,6 @@ export default function App() {
     return sum + price * qty;
   }, 0);
 
-  const deliveryFee = subtotal === 0 ? 0 : subtotal > 999 ? 0 : 50;
-  const grandTotal = subtotal + deliveryFee;
-
   // Form Change Handler
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -211,10 +208,9 @@ export default function App() {
       const price = product?.prices[weight] || 0;
       message += `• ${product.name} (${weight}) x ${qty} = ₹${price * qty}\n`;
     });
-    message += `\n*Subtotal:* ₹${order.subtotal}\n`;
-    message += `*Delivery Fee:* ${order.deliveryFee === 0 ? 'FREE' : '₹' + order.deliveryFee}\n`;
-    message += `*Grand Total:* ₹${order.grandTotal}\n\n`;
-    message += `Please confirm my order! 🙏`;
+    message += `\n*Items Total:* ₹${order.subtotal}\n`;
+    message += `*Delivery Charges:* Delivery charges applied\n\n`;
+    message += `Please confirm my order and delivery charges! 🙏`;
 
     window.open(`https://wa.me/91${STORE_CONFIG.phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
@@ -245,9 +241,7 @@ export default function App() {
       date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' at ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }),
       items: { ...cart },
       customer: { ...formData },
-      subtotal,
-      deliveryFee,
-      grandTotal
+      subtotal
     };
 
     handleSendOrderToWhatsApp(orderDetails);
@@ -280,7 +274,7 @@ export default function App() {
 
       {/* Top Announcement Bar */}
       <div style={styles.topBar}>
-        <span>🌟 Free Delivery on orders above ₹999 | 📞 Call & WhatsApp: <strong>+91 {STORE_CONFIG.phone}</strong> | 📍 Uppal, Hyderabad</span>
+        <span>🚚 Delivery Charges Applied | 📞 Call & WhatsApp: <strong>+91 {STORE_CONFIG.phone}</strong> | 📍 Uppal, Hyderabad</span>
       </div>
 
       {/* Header */}
@@ -602,14 +596,14 @@ export default function App() {
                 <div style={styles.summaryRow}><span>Subtotal:</span><span>₹{subtotal}</span></div>
                 <div style={styles.summaryRow}>
                   <span>Delivery Charge:</span>
-                  <span>{deliveryFee === 0 ? <strong style={{ color: '#15803D' }}>FREE</strong> : `₹${deliveryFee}`}</span>
+                  <strong style={{ color: '#B45309' }}>Delivery charges applied</strong>
                 </div>
-                {deliveryFee > 0 && (
-                  <p style={{ fontSize: '11px', color: '#B45309', margin: 0 }}>Add ₹{1000 - subtotal} more for FREE Delivery!</p>
-                )}
                 <div style={{ ...styles.summaryRow, fontWeight: 'bold', borderTop: '1px solid #E7E5E4', paddingTop: '8px', marginTop: '4px', fontSize: '16px' }}>
-                  <span>Grand Total:</span><span style={{ color: '#B45309' }}>₹{grandTotal}</span>
+                  <span>Items Total:</span><span style={{ color: '#B45309' }}>₹{subtotal}</span>
                 </div>
+                <p style={{ fontSize: '11px', color: '#78716C', margin: 0 }}>
+                  *Delivery charges applied based on your delivery location (confirmed via WhatsApp).
+                </p>
               </div>
 
               {formError && <p style={styles.errorText}>{formError}</p>}
@@ -618,7 +612,7 @@ export default function App() {
                 type="submit"
                 style={styles.confirmBtn}
               >
-                💬 Confirm Order via WhatsApp (₹{grandTotal})
+                💬 Confirm Order via WhatsApp (₹{subtotal})
               </button>
               <p style={styles.whatsappNote}>
                 Clicking confirm will open WhatsApp (+91 {STORE_CONFIG.phone}) with your order & delivery details.
@@ -688,12 +682,12 @@ export default function App() {
                   <span>₹{latestOrder.subtotal}</span>
                 </div>
                 <div style={styles.receiptTotalRow}>
-                  <span>Delivery Fee:</span>
-                  <span>{latestOrder.deliveryFee === 0 ? 'FREE' : `₹${latestOrder.deliveryFee}`}</span>
+                  <span>Delivery Charge:</span>
+                  <span style={{ color: '#B45309', fontWeight: 600 }}>Delivery charges applied</span>
                 </div>
                 <div style={styles.receiptGrandTotalRow}>
-                  <span>Total Amount:</span>
-                  <span style={{ color: '#B45309' }}>₹{latestOrder.grandTotal}</span>
+                  <span>Items Total:</span>
+                  <span style={{ color: '#B45309' }}>₹{latestOrder.subtotal}</span>
                 </div>
               </div>
             </div>
