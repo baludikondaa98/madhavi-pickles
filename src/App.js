@@ -65,6 +65,15 @@ const PRODUCTS = [
     desc: "Fresh coastal prawns crisp-fried and seasoned with garlic, ginger, and pungent red chili masala.",
     prices: { "250 gms": 500, "500 gms": 999, "1000 gms": 2099 }
   },
+  {
+    id: 14,
+    name: "Fish Pickle",
+    category: "non-veg",
+    localImage: encodeURI(process.env.PUBLIC_URL + "/images/fish.jpeg"),
+    fallbackImage: "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?auto=format&fit=crop&w=600&q=80",
+    desc: "Fresh, firm boneless fish pieces crisp-fried and slow-tossed in fiery Andhra garlic-chili masala.",
+    prices: { "250 gms": 550, "500 gms": 1099, "1000 gms": 2050 }
+  },
 
   // --- VEG PICKLES ---
   {
@@ -483,7 +492,7 @@ export default function App() {
             </div>
             <div style={styles.menuModalBody}>
               <img
-                src="/images/menu-card.jpg"
+                src={encodeURI(process.env.PUBLIC_URL + "/images/menu-card1.jpg")}
                 alt="Madhavi Pickles Menu Card"
                 style={styles.menuModalImg}
               />
